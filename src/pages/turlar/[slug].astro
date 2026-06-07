@@ -1,0 +1,312 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Icon from '../../components/Icon.astro';
+import StarRating from '../../components/StarRating.astro';
+import TourCard from '../../components/TourCard.astro';
+import ReservationForm from '../../components/ReservationForm.astro';
+import { tours, getTour, relatedTours } from '../../data/tours';
+import { categoryName } from '../../data/categories';
+import { getDestination } from '../../data/destinations';
+import { img, PHOTO } from '../../lib/images';
+import { formatPrice, nightsLabel, formatDate } from '../../lib/format';
+
+export function getStaticPaths() {
+  return tours.map((t) => ({ params: { slug: t.slug } }));
+}
+
+const { slug } = Astro.params;
+const tour = getTour(slug!)!;
+const dest = getDestination(tour.destinationSlug);
+const heroImg = img(PHOTO[tour.photo], { w: 1800, h: 1000, q: 82 });
+const related = relatedTours(tour, 3);
+const galleryKeys = tour.gallery;
+
+const meta = [
+  { icon: 'clock', label: nightsLabel(tour.days, tour.nights) },
+  { icon: 'users', label: tour.groupSize },
+  { icon: 'map-pin', label: tour.country },
+  { icon: 'route', label: `${tour.route.length} durak` },
+];
+
+// JSON-LD
+const tripLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristTrip',
+  name: tour.title,
+  description: tour.summary,
+  image: heroImg,
+  touristType: tour.categories.map((c) => categoryName[c]),
+  itinerary: {
+    '@type': 'ItemList',
+    numberOfItems: tour.itinerary.length,
+    itemListElement: tour.itinerary.map((d) => ({
+      '@type': 'ListItem',
+      position: d.day,
+      item: { '@type': 'TouristDestination', name: d.title, description: d.desc },
+    })),
+  },
+  offers: {
+    '@type': 'Offer',
+    price: tour.price,
+    priceCurrency: 'TRY',
+    availability: 'https://schema.org/InStock',
+  },
+  provider: { '@type': 'TravelAgency', name: 'Pusula Travel' },
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: tour.rating,
+    reviewCount: tour.reviewCount,
+  },
+};
+const crumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://seyahat.demo.dijifa.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Turlar', item: 'https://seyahat.demo.dijifa.com/turlar' },
+    { '@type': 'ListItem', position: 3, name: tour.title },
+  ],
+};
+---
+<BaseLayout title={tour.title} description={tour.summary} image={heroImg} jsonLd={[tripLd, crumbLd]}>
+  <!-- Hero -->
+  <section class="relative overflow-hidden pb-10 pt-32 text-white lg:pb-14 lg:pt-40" data-parallax-scope>
+    <img src={heroImg} alt={tour.title} class="absolute inset-0 h-[115%] w-full object-cover" data-parallax="0.12" />
+    <div class="absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/55 to-ocean-950/70"></div>
+
+    <div class="container-page relative">
+      <Breadcrumb items={[{ label: 'Turlar', href: '/turlar' }, { label: tour.title }]} light />
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        {tour.badge && <span class="rounded-full bg-sunset-500 px-3 py-1 text-xs font-semibold">{tour.badge}</span>}
+        {tour.categories.map((c) => (
+          <span class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/20 backdrop-blur">{categoryName[c]}</span>
+        ))}
+      </div>
+
+      <h1 class="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">{tour.title}</h1>
+      <p class="mt-3 max-w-2xl text-lg text-white/85">{tour.subtitle}</p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+        {meta.map((m) => (
+          <span class="inline-flex items-center gap-2 text-white/90">
+            <Icon name={m.icon} size={18} class="text-sunset-300" />
+            {m.label}
+          </span>
+        ))}
+        <StarRating rating={tour.rating} count={tour.reviewCount} class="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Gövde -->
+  <section class="container-page py-12 lg:py-16">
+    <div class="lg:grid lg:grid-cols-[1fr_380px] lg:gap-12">
+      <!-- Sol içerik -->
+      <div class="min-w-0 space-y-14">
+        <!-- Özet + rota -->
+        <div class="reveal">
+          <h2 class="text-2xl font-bold text-ocean-900">Tur Hakkında</h2>
+          <p class="mt-4 leading-relaxed text-ocean-700">{tour.description}</p>
+          <div class="mt-6 flex flex-wrap items-center gap-2 rounded-2xl bg-ocean-50 p-4 text-sm font-medium text-ocean-700">
+            <Icon name="route" size={18} class="text-ocean-500" />
+            {tour.route.map((r, i) => (
+              <span class="inline-flex items-center gap-2">
+                {i > 0 && <Icon name="chevron-right" size={14} class="text-ocean-400" />}
+                <span>{r}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <!-- Galeri -->
+        <div class="reveal">
+          <h2 class="text-2xl font-bold text-ocean-900">Galeri</h2>
+          <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {galleryKeys.map((key, i) => (
+              <button
+                type="button"
+                class="gallery-item group relative overflow-hidden rounded-2xl"
+                class:list={[i === 0 && 'col-span-2 row-span-2 sm:col-span-2']}
+                data-src={img(PHOTO[key], { w: 1400, q: 85 })}
+                aria-label="Görseli büyüt"
+              >
+                <img
+                  src={img(PHOTO[key], { w: 700, h: i === 0 ? 700 : 500, q: 80 })}
+                  alt={`${tour.title} galeri ${i + 1}`}
+                  loading="lazy"
+                  class="aspect-square h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                />
+                <span class="absolute inset-0 bg-ocean-950/0 transition group-hover:bg-ocean-950/20"></span>
+                <span class="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/0 text-white opacity-0 transition group-hover:bg-white/20 group-hover:opacity-100">
+                  <Icon name="search" size={16} />
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Öne çıkanlar -->
+        <div class="reveal">
+          <h2 class="text-2xl font-bold text-ocean-900">Öne Çıkanlar</h2>
+          <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+            {tour.highlights.map((h) => (
+              <li class="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-[var(--shadow-soft)] ring-1 ring-ocean-900/5">
+                <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-sunset-50 text-sunset-600"><Icon name="check" size={15} /></span>
+                <span class="text-sm text-ocean-700">{h}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Gün gün program -->
+        <div class="reveal">
+          <h2 class="text-2xl font-bold text-ocean-900">Gün Gün Program</h2>
+          <div class="mt-5 space-y-3">
+            {tour.itinerary.map((d, i) => (
+              <details class="itinerary-item group rounded-2xl bg-white shadow-[var(--shadow-soft)] ring-1 ring-ocean-900/5" open={i === 0}>
+                <summary class="flex cursor-pointer list-none items-center gap-4 p-5">
+                  <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ocean-500 text-sm font-bold text-white">
+                    {d.day}.
+                  </span>
+                  <span class="flex-1">
+                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-ocean-400">Gün {d.day}</span>
+                    <span class="block font-bold text-ocean-900">{d.title}</span>
+                  </span>
+                  <Icon name="plus" size={20} class="shrink-0 text-ocean-400 transition-transform duration-300 group-open:rotate-45" />
+                </summary>
+                <div class="px-5 pb-5 pl-20">
+                  <p class="text-sm leading-relaxed text-ocean-700">{d.desc}</p>
+                  {d.meals && (
+                    <p class="mt-3 inline-flex items-center gap-2 rounded-full bg-sand-100 px-3 py-1 text-xs font-medium text-ocean-600">
+                      <Icon name="utensils" size={13} /> {d.meals}
+                    </p>
+                  )}
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        <!-- Dahil / Hariç -->
+        <div class="reveal grid gap-6 sm:grid-cols-2">
+          <div class="rounded-3xl bg-emerald-50/60 p-6 ring-1 ring-emerald-100">
+            <h3 class="flex items-center gap-2 text-lg font-bold text-emerald-800">
+              <Icon name="check-circle" size={20} /> Fiyata Dahil
+            </h3>
+            <ul class="mt-4 space-y-2.5">
+              {tour.included.map((item) => (
+                <li class="flex items-start gap-2.5 text-sm text-ocean-700">
+                  <Icon name="check" size={16} class="mt-0.5 shrink-0 text-emerald-600" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="rounded-3xl bg-rose-50/50 p-6 ring-1 ring-rose-100">
+            <h3 class="flex items-center gap-2 text-lg font-bold text-rose-800">
+              <Icon name="x" size={20} /> Fiyata Dahil Değil
+            </h3>
+            <ul class="mt-4 space-y-2.5">
+              {tour.excluded.map((item) => (
+                <li class="flex items-start gap-2.5 text-sm text-ocean-700">
+                  <Icon name="x" size={16} class="mt-0.5 shrink-0 text-rose-400" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sağ: rezervasyon kartı -->
+      <aside class="mt-10 lg:mt-0">
+        <div class="lg:sticky lg:top-24 space-y-5">
+          <div class="overflow-hidden rounded-3xl bg-white shadow-[var(--shadow-lift)] ring-1 ring-ocean-900/5">
+            <div class="border-b border-ocean-100 p-6">
+              <div class="flex items-end justify-between">
+                <div>
+                  <span class="text-xs text-ocean-500">Kişi başı</span>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-3xl font-extrabold text-ocean-900">{formatPrice(tour.price)} ₺</span>
+                    {tour.oldPrice && <span class="text-sm text-ocean-400 line-through">{formatPrice(tour.oldPrice)} ₺</span>}
+                  </div>
+                </div>
+                {tour.oldPrice && (
+                  <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+                    %{Math.round((1 - tour.price / tour.oldPrice) * 100)} indirim
+                  </span>
+                )}
+              </div>
+              <div class="mt-4 flex flex-wrap gap-2 text-xs">
+                <span class="chip"><Icon name="calendar" size={13} /> Yakın hareket: {formatDate(tour.departures[0])}</span>
+              </div>
+            </div>
+
+            <div class="p-6">
+              <h3 class="mb-4 font-bold text-ocean-900">Rezervasyon Talebi</h3>
+              <ReservationForm tourTitle={tour.title} departures={tour.departures} compact id="tour-reservation" />
+            </div>
+          </div>
+
+          <!-- Hareket tarihleri -->
+          <div class="rounded-3xl bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-ocean-900/5">
+            <h3 class="flex items-center gap-2 font-bold text-ocean-900"><Icon name="calendar" size={18} class="text-ocean-500" /> Hareket Tarihleri</h3>
+            <ul class="mt-4 space-y-2">
+              {tour.departures.map((d) => (
+                <li class="flex items-center justify-between rounded-xl bg-sand-50 px-4 py-2.5 text-sm">
+                  <span class="font-medium text-ocean-800">{formatDate(d)}</span>
+                  <span class="text-xs font-semibold text-emerald-600">Müsait</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Benzer turlar -->
+  {related.length > 0 && (
+    <section class="container-page py-12 lg:py-16">
+      <h2 class="text-2xl font-bold text-ocean-900 sm:text-3xl">Bunları da beğenebilirsin</h2>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((t) => <TourCard tour={t} />)}
+      </div>
+    </section>
+  )}
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="fixed inset-0 z-[80] hidden items-center justify-center bg-ocean-950/90 p-4 backdrop-blur-sm">
+    <button id="lightbox-close" class="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20" aria-label="Kapat">
+      <Icon name="x" size={22} />
+    </button>
+    <img id="lightbox-img" src="" alt="" class="max-h-[85vh] max-w-[90vw] rounded-2xl object-contain shadow-2xl" />
+  </div>
+</BaseLayout>
+
+<script>
+  // Galeri lightbox
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  document.querySelectorAll<HTMLElement>('.gallery-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const src = btn.dataset.src;
+      if (src && lbImg && lb) {
+        lbImg.src = src;
+        lb.classList.remove('hidden');
+        lb.classList.add('flex');
+        document.documentElement.style.overflow = 'hidden';
+      }
+    });
+  });
+  function closeLb() {
+    lb?.classList.add('hidden');
+    lb?.classList.remove('flex');
+    document.documentElement.style.overflow = '';
+  }
+  document.getElementById('lightbox-close')?.addEventListener('click', closeLb);
+  lb?.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLb(); });
+</script>

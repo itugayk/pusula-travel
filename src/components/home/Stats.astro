@@ -1,0 +1,23 @@
+---
+import { stats } from '../../data/site';
+import { img, PHOTO } from '../../lib/images';
+const bg = img(PHOTO.misir, { w: 1800, h: 600, q: 75 });
+---
+<section class="relative overflow-hidden bg-ocean-900 py-16 text-white lg:py-20" data-parallax-scope>
+  <img src={bg} alt="" aria-hidden="true" class="absolute inset-0 h-[120%] w-full object-cover opacity-20" data-parallax="0.1" />
+  <div class="absolute inset-0 bg-ocean-950/70"></div>
+  <div class="bg-dotted pointer-events-none absolute inset-0 text-white/[0.05]"></div>
+
+  <div class="container-page relative">
+    <div class="grid grid-cols-2 gap-8 lg:grid-cols-4">
+      {stats.map((s) => (
+        <div class="reveal text-center">
+          <p class="font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+            <span data-counter={s.value} data-counter-duration="2.2">0</span><span class="text-sunset-400">{s.suffix}</span>
+          </p>
+          <p class="mt-2 text-sm font-medium uppercase tracking-wider text-ocean-100/70">{s.label}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

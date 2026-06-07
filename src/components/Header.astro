@@ -1,0 +1,182 @@
+---
+import { nav, site } from '../data/site';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  transparent?: boolean;
+}
+const { transparent = false } = Astro.props;
+const path = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  if (href === '/') return path === '/';
+  return path === href || path.startsWith(href + '/');
+}
+---
+<header
+  id="site-header"
+  data-transparent={transparent ? 'true' : 'false'}
+  class:list={[
+    'fixed inset-x-0 top-0 z-50 transition-all duration-500',
+    transparent ? 'is-top text-white' : 'text-ocean-900 glass shadow-[0_1px_0_rgb(20_47_60/0.06)]',
+  ]}
+>
+  <div class="container-page flex h-[var(--h)] items-center justify-between [--h:5rem]">
+    <Logo variant={transparent ? 'light' : 'dark'} class="header-logo" />
+
+    <!-- Masaüstü navigasyon -->
+    <nav class="hidden items-center gap-1 lg:flex" aria-label="Ana menü">
+      {nav.map((item) => (
+        <a
+          href={item.href}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+          class:list={[
+            'relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300',
+            isActive(item.href) ? 'nav-active' : 'opacity-90 hover:opacity-100',
+          ]}
+        >
+          {item.label}
+          {isActive(item.href) && (
+            <span class="absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-sunset-500"></span>
+          )}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={`tel:${site.phoneHref}`}
+        class="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold opacity-90 transition hover:opacity-100 xl:inline-flex"
+      >
+        <Icon name="phone" size={16} />
+        {site.phone}
+      </a>
+      <a href="/iletisim" class="hidden btn-primary !px-5 !py-2.5 sm:inline-flex">
+        <Icon name="ticket" size={16} />
+        Rezervasyon
+      </a>
+
+      <!-- Mobil menü düğmesi -->
+      <button
+        id="menu-toggle"
+        type="button"
+        class="grid h-11 w-11 place-items-center rounded-full ring-1 ring-current/20 lg:hidden"
+        aria-label="Menüyü aç"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Icon name="menu" size={22} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobil menü paneli -->
+<div id="mobile-menu" class="fixed inset-0 z-[60] hidden lg:hidden" aria-hidden="true">
+  <div class="menu-backdrop absolute inset-0 bg-ocean-950/50 opacity-0 backdrop-blur-sm transition-opacity duration-300"></div>
+  <div class="menu-panel absolute right-0 top-0 flex h-full w-[86%] max-w-sm translate-x-full flex-col bg-sand-50 shadow-2xl transition-transform duration-400 ease-[var(--ease-out-expo)]">
+    <div class="flex items-center justify-between border-b border-ocean-900/10 px-6 py-5">
+      <Logo />
+      <button id="menu-close" type="button" class="grid h-10 w-10 place-items-center rounded-full ring-1 ring-ocean-900/10 text-ocean-700" aria-label="Menüyü kapat">
+        <Icon name="x" size={20} />
+      </button>
+    </div>
+    <nav class="flex flex-col gap-1 px-4 py-6" aria-label="Mobil menü">
+      {nav.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            'flex items-center justify-between rounded-2xl px-4 py-3.5 text-base font-medium transition',
+            isActive(item.href) ? 'bg-ocean-500 text-white' : 'text-ocean-800 hover:bg-ocean-50',
+          ]}
+        >
+          {item.label}
+          <Icon name="chevron-right" size={18} class="opacity-50" />
+        </a>
+      ))}
+    </nav>
+    <div class="mt-auto space-y-3 border-t border-ocean-900/10 p-6">
+      <a href="/iletisim" class="btn-primary w-full">
+        <Icon name="ticket" size={18} />
+        Hemen Rezervasyon
+      </a>
+      <a href={`tel:${site.phoneHref}`} class="btn-outline w-full">
+        <Icon name="phone" size={18} />
+        {site.phone}
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Şeffaf header kaydırınca camsı/koyu görünüme geçer */
+  #site-header.is-top.is-top--scrolled {
+    background: rgb(255 255 255 / 0.72);
+    backdrop-filter: blur(18px) saturate(1.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    color: #142f3c; /* ocean-900 */
+    box-shadow: 0 1px 0 rgb(20 47 60 / 0.06);
+  }
+  /* Logo renkleri kaydırma durumuna uyum sağlar */
+  #site-header.is-top.is-top--scrolled .logo-word {
+    color: #142f3c;
+  }
+  #site-header.is-top.is-top--scrolled .logo-sub {
+    color: #1d6d8a;
+  }
+  #site-header.is-top:not(.is-top--scrolled) .nav-active {
+    color: #fff;
+  }
+</style>
+
+<script>
+  // Header kaydırma davranışı + mobil menü
+  const header = document.getElementById('site-header');
+  const isTransparent = header?.dataset.transparent === 'true';
+
+  if (header && isTransparent) {
+    const onScroll = () => {
+      if (window.scrollY > 40) header.classList.add('is-top--scrolled');
+      else header.classList.remove('is-top--scrolled');
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  const menu = document.getElementById('mobile-menu');
+  const toggle = document.getElementById('menu-toggle');
+  const closeBtn = document.getElementById('menu-close');
+  const backdrop = menu?.querySelector('.menu-backdrop');
+  const panel = menu?.querySelector('.menu-panel');
+
+  function openMenu() {
+    if (!menu) return;
+    menu.classList.remove('hidden');
+    menu.setAttribute('aria-hidden', 'false');
+    toggle?.setAttribute('aria-expanded', 'true');
+    document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(() => {
+      backdrop?.classList.remove('opacity-0');
+      panel?.classList.remove('translate-x-full');
+    });
+  }
+  function closeMenu() {
+    if (!menu) return;
+    backdrop?.classList.add('opacity-0');
+    panel?.classList.add('translate-x-full');
+    toggle?.setAttribute('aria-expanded', 'false');
+    document.documentElement.style.overflow = '';
+    setTimeout(() => {
+      menu.classList.add('hidden');
+      menu.setAttribute('aria-hidden', 'true');
+    }, 350);
+  }
+
+  toggle?.addEventListener('click', openMenu);
+  closeBtn?.addEventListener('click', closeMenu);
+  backdrop?.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu();
+  });
+</script>

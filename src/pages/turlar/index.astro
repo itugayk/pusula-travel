@@ -1,0 +1,278 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import TourCard from '../../components/TourCard.astro';
+import Icon from '../../components/Icon.astro';
+import CtaReserve from '../../components/CtaReserve.astro';
+import { tours } from '../../data/tours';
+import { categories } from '../../data/categories';
+import { destinations } from '../../data/destinations';
+
+const durations = [
+  { id: 'kisa', label: '1 – 4 gün' },
+  { id: 'orta', label: '5 – 7 gün' },
+  { id: 'uzun', label: '8+ gün' },
+];
+const prices = [
+  { id: 'p1', label: '0 – 20.000 ₺' },
+  { id: 'p2', label: '20.000 – 40.000 ₺' },
+  { id: 'p3', label: '40.000 ₺ +' },
+];
+---
+<BaseLayout
+  title="Turlar"
+  description="Pusula Travel butik tur koleksiyonu. Kültür, doğa, lüks ve balayı turlarını kategoriye, süreye ve fiyata göre keşfedin."
+>
+  <PageHeader
+    title="Tüm Turlar"
+    subtitle="Hayalindeki rotayı bul. Kategoriye, süreye ve bütçene göre filtrele."
+    photo="amalfi"
+    crumbs={[{ label: 'Turlar' }]}
+  />
+
+  <section class="container-page py-12 lg:py-16">
+    <div class="lg:grid lg:grid-cols-[280px_1fr] lg:gap-10">
+      <!-- Filtre kenar çubuğu -->
+      <aside class="lg:sticky lg:top-24 lg:self-start">
+        <!-- Mobil aç/kapa -->
+        <button
+          id="filter-toggle"
+          type="button"
+          class="mb-4 flex w-full items-center justify-between rounded-2xl bg-white px-5 py-3.5 font-semibold text-ocean-800 shadow-[var(--shadow-soft)] ring-1 ring-ocean-900/5 lg:hidden"
+          aria-expanded="false"
+        >
+          <span class="flex items-center gap-2"><Icon name="filter" size={18} /> Filtrele</span>
+          <Icon name="chevron-down" size={18} />
+        </button>
+
+        <form id="filters" class="hidden space-y-7 rounded-3xl bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-ocean-900/5 lg:block">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-lg font-bold text-ocean-900">Filtreler</h2>
+            <button type="button" id="filter-reset" class="text-xs font-semibold text-sunset-600 hover:underline">Temizle</button>
+          </div>
+
+          <fieldset>
+            <legend class="mb-3 text-sm font-semibold text-ocean-800">Kategori</legend>
+            <div class="space-y-2.5">
+              {categories.map((c) => (
+                <label class="flex cursor-pointer items-center gap-3 text-sm text-ocean-700">
+                  <input type="checkbox" name="kategori" value={c.id} class="h-4 w-4 rounded border-ocean-300 text-ocean-600 focus:ring-ocean-400" />
+                  {c.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="mb-3 text-sm font-semibold text-ocean-800">Süre</legend>
+            <div class="space-y-2.5">
+              <label class="flex cursor-pointer items-center gap-3 text-sm text-ocean-700">
+                <input type="radio" name="sure" value="" checked class="h-4 w-4 border-ocean-300 text-ocean-600 focus:ring-ocean-400" /> Hepsi
+              </label>
+              {durations.map((d) => (
+                <label class="flex cursor-pointer items-center gap-3 text-sm text-ocean-700">
+                  <input type="radio" name="sure" value={d.id} class="h-4 w-4 border-ocean-300 text-ocean-600 focus:ring-ocean-400" /> {d.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="mb-3 text-sm font-semibold text-ocean-800">Fiyat (kişi başı)</legend>
+            <div class="space-y-2.5">
+              <label class="flex cursor-pointer items-center gap-3 text-sm text-ocean-700">
+                <input type="radio" name="fiyat" value="" checked class="h-4 w-4 border-ocean-300 text-ocean-600 focus:ring-ocean-400" /> Hepsi
+              </label>
+              {prices.map((p) => (
+                <label class="flex cursor-pointer items-center gap-3 text-sm text-ocean-700">
+                  <input type="radio" name="fiyat" value={p.id} class="h-4 w-4 border-ocean-300 text-ocean-600 focus:ring-ocean-400" /> {p.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="mb-3 text-sm font-semibold text-ocean-800">Kapsam</legend>
+            <div class="space-y-2.5">
+              <label class="flex cursor-pointer items-center gap-3 text-sm text-ocean-700">
+                <input type="radio" name="kapsam" value="" checked class="h-4 w-4 border-ocean-300 text-ocean-600 focus:ring-ocean-400" /> Hepsi
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 text-sm text-ocean-700">
+                <input type="radio" name="kapsam" value="yurt-ici" class="h-4 w-4 border-ocean-300 text-ocean-600 focus:ring-ocean-400" /> Yurt İçi
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 text-sm text-ocean-700">
+                <input type="radio" name="kapsam" value="yurt-disi" class="h-4 w-4 border-ocean-300 text-ocean-600 focus:ring-ocean-400" /> Yurt Dışı
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="mb-3 text-sm font-semibold text-ocean-800">Destinasyon</legend>
+            <select name="destinasyon" class="w-full rounded-xl border-ocean-200 bg-sand-50 py-2.5 text-sm text-ocean-800 focus:border-ocean-400 focus:ring-ocean-400">
+              <option value="">Tüm destinasyonlar</option>
+              {destinations.map((d) => <option value={d.slug}>{d.name}</option>)}
+            </select>
+          </fieldset>
+        </form>
+      </aside>
+
+      <!-- Sonuçlar -->
+      <div>
+        <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-ocean-600">
+            <span id="result-count" class="font-bold text-ocean-900">{tours.length}</span> tur listeleniyor
+          </p>
+          <label class="flex items-center gap-2 text-sm text-ocean-600">
+            Sırala:
+            <select id="sort" class="rounded-xl border-ocean-200 bg-white py-2 text-sm font-medium text-ocean-800 focus:border-ocean-400 focus:ring-ocean-400">
+              <option value="pop">Önerilen</option>
+              <option value="price-asc">Fiyat (artan)</option>
+              <option value="price-desc">Fiyat (azalan)</option>
+              <option value="rating">Puana göre</option>
+              <option value="duration">Süreye göre</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="tour-grid" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {tours.map((tour, i) => (
+            <div
+              class="tour-item"
+              data-tour
+              data-cat={tour.categories.join(' ')}
+              data-days={tour.days}
+              data-price={tour.price}
+              data-dest={tour.destinationSlug}
+              data-scope={tour.scope}
+              data-rating={tour.rating}
+              data-pop={i}
+            >
+              <TourCard tour={tour} />
+            </div>
+          ))}
+        </div>
+
+        <div id="no-results" class="hidden rounded-3xl bg-white p-12 text-center shadow-[var(--shadow-soft)]">
+          <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ocean-50 text-ocean-400"><Icon name="search" size={26} /></span>
+          <h3 class="mt-4 text-lg font-bold text-ocean-900">Sonuç bulunamadı</h3>
+          <p class="mt-1 text-sm text-ocean-600">Filtreleri değiştirerek tekrar deneyin.</p>
+          <button type="button" id="clear-empty" class="btn-ocean mt-5">Filtreleri temizle</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaReserve photo="kapadokyaCift" />
+  <div class="pb-4"></div>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('filters') as HTMLFormElement | null;
+  const grid = document.getElementById('tour-grid');
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-tour]'));
+  const countEl = document.getElementById('result-count');
+  const noResults = document.getElementById('no-results');
+  const sortSel = document.getElementById('sort') as HTMLSelectElement | null;
+
+  const durationTest: Record<string, (d: number) => boolean> = {
+    kisa: (d) => d <= 4,
+    orta: (d) => d >= 5 && d <= 7,
+    uzun: (d) => d >= 8,
+  };
+  const priceTest: Record<string, (p: number) => boolean> = {
+    p1: (p) => p < 20000,
+    p2: (p) => p >= 20000 && p < 40000,
+    p3: (p) => p >= 40000,
+  };
+
+  function getChecked(name: string): string[] {
+    return Array.from(document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)).map((i) => i.value).filter(Boolean);
+  }
+  function getRadio(name: string): string {
+    const el = document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
+    return el ? el.value : '';
+  }
+
+  function apply() {
+    if (!form) return;
+    const cats = getChecked('kategori');
+    const sure = getRadio('sure');
+    const fiyat = getRadio('fiyat');
+    const kapsam = getRadio('kapsam');
+    const dest = (form.elements.namedItem('destinasyon') as HTMLSelectElement)?.value || '';
+
+    let visible = 0;
+    items.forEach((el) => {
+      const itemCats = (el.dataset.cat || '').split(' ');
+      const days = Number(el.dataset.days);
+      const price = Number(el.dataset.price);
+      let ok = true;
+      if (cats.length && !cats.some((c) => itemCats.includes(c))) ok = false;
+      if (sure && durationTest[sure] && !durationTest[sure](days)) ok = false;
+      if (fiyat && priceTest[fiyat] && !priceTest[fiyat](price)) ok = false;
+      if (kapsam && el.dataset.scope !== kapsam) ok = false;
+      if (dest && el.dataset.dest !== dest) ok = false;
+      el.style.display = ok ? '' : 'none';
+      if (ok) visible++;
+    });
+
+    if (countEl) countEl.textContent = String(visible);
+    noResults?.classList.toggle('hidden', visible !== 0);
+  }
+
+  function sort() {
+    if (!grid || !sortSel) return;
+    const val = sortSel.value;
+    const sorted = [...items].sort((a, b) => {
+      const pa = Number(a.dataset.price), pb = Number(b.dataset.price);
+      const ra = Number(a.dataset.rating), rb = Number(b.dataset.rating);
+      const da = Number(a.dataset.days), db = Number(b.dataset.days);
+      switch (val) {
+        case 'price-asc': return pa - pb;
+        case 'price-desc': return pb - pa;
+        case 'rating': return rb - ra;
+        case 'duration': return da - db;
+        default: return Number(a.dataset.pop) - Number(b.dataset.pop);
+      }
+    });
+    sorted.forEach((el) => grid.appendChild(el));
+  }
+
+  // URL parametrelerini uygula (arama widget / footer linkleri)
+  function applyQuery() {
+    const params = new URLSearchParams(window.location.search);
+    const kategori = params.get('kategori');
+    if (kategori) {
+      const cb = document.querySelector<HTMLInputElement>(`input[name="kategori"][value="${kategori}"]`);
+      if (cb) cb.checked = true;
+    }
+    const dest = params.get('destinasyon');
+    if (dest && form) {
+      const sel = form.elements.namedItem('destinasyon') as HTMLSelectElement;
+      if (sel) sel.value = dest;
+    }
+  }
+
+  // Mobil filtre aç/kapa
+  const toggle = document.getElementById('filter-toggle');
+  toggle?.addEventListener('click', () => {
+    const open = form?.classList.toggle('hidden') === false;
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+
+  document.getElementById('filter-reset')?.addEventListener('click', () => {
+    form?.reset();
+    apply();
+  });
+  document.getElementById('clear-empty')?.addEventListener('click', () => {
+    form?.reset();
+    apply();
+  });
+
+  form?.addEventListener('change', apply);
+  sortSel?.addEventListener('change', sort);
+
+  applyQuery();
+  apply();
+  sort();
+</script>

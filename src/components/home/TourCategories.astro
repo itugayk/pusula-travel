@@ -1,0 +1,44 @@
+---
+import { categories } from '../../data/categories';
+import { img, PHOTO } from '../../lib/images';
+import SectionHeading from '../SectionHeading.astro';
+import Icon from '../Icon.astro';
+---
+<section class="container-page py-20 lg:py-28">
+  <SectionHeading
+    eyebrow="Tur Kategorileri"
+    title="Seyahat tarzını <span class='text-gradient-ocean'>seç</span>"
+    description="İster antik kentlerde tarihe dokun, ister doğanın kalbinde nefes al, ister lüks içinde dinlen ya da aşkınla balayına çık."
+    align="center"
+  />
+
+  <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {categories.map((c) => (
+      <a
+        href={`/turlar?kategori=${c.id}`}
+        class="reveal group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-3xl p-6 text-white shadow-[var(--shadow-soft)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[var(--shadow-lift)]"
+      >
+        <img
+          src={img(PHOTO[c.photo], { w: 600, h: 800, q: 80 })}
+          alt={c.name}
+          loading="lazy"
+          class="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-110"
+        />
+        <div class={`absolute inset-0 bg-gradient-to-t ${c.accent} opacity-80 mix-blend-multiply`}></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-ocean-950/70 to-transparent"></div>
+
+        <div class="relative">
+          <span class="grid h-12 w-12 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
+            <Icon name={c.icon} size={24} class="text-white" />
+          </span>
+          <h3 class="mt-4 text-xl font-bold text-white">{c.name}</h3>
+          <p class="mt-1.5 text-sm text-white/85">{c.description}</p>
+          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+            Keşfet
+            <Icon name="arrow-right" size={16} class="transition-transform group-hover:translate-x-1.5" />
+          </span>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ReservationForm from '../components/ReservationForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+const contactCards = [
+  { icon: 'phone', label: 'Telefon', value: site.phone, href: `tel:${site.phoneHref}`, note: 'Hafta içi 09:00 – 19:00' },
+  { icon: 'mail', label: 'E-posta', value: site.email, href: `mailto:${site.email}`, note: '24 saat içinde yanıt' },
+  { icon: 'whatsapp', label: 'WhatsApp', value: site.whatsapp, href: '#', note: 'Anlık destek' },
+  { icon: 'map-pin', label: 'Ofis', value: site.address, href: '#harita', note: 'Randevu ile ziyaret' },
+];
+---
+<BaseLayout
+  title="İletişim & Rezervasyon"
+  description="Pusula Travel ile iletişime geçin. Ücretsiz seyahat danışmanlığı ve rezervasyon için bize ulaşın."
+>
+  <PageHeader
+    title="İletişim & Rezervasyon"
+    subtitle="Sorularınız mı var, yoksa hayalinizdeki tatili planlamaya hazır mısınız? Buradayız."
+    photo="dubaiMarina"
+    crumbs={[{ label: 'İletişim' }]}
+  />
+
+  <section class="container-page py-12 lg:py-16">
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-14">
+      <!-- İletişim bilgileri -->
+      <div>
+        <span class="eyebrow"><span class="section-rule"></span>Bize Ulaşın</span>
+        <h2 class="mt-3 text-3xl font-bold text-ocean-900">Her zaman bir adım ötede</h2>
+        <p class="mt-4 leading-relaxed text-ocean-700">
+          Uzman seyahat danışmanlarımız, hayalinizdeki rotayı planlamak ve tüm sorularınızı yanıtlamak için hazır.
+          Aşağıdaki kanallardan dilediğiniz şekilde ulaşabilirsiniz.
+        </p>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          {contactCards.map((c) => (
+            <a href={c.href} class="group flex flex-col gap-3 rounded-3xl bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-ocean-900/5 transition hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
+              <span class="grid h-12 w-12 place-items-center rounded-2xl bg-ocean-50 text-ocean-600 transition group-hover:bg-sunset-500 group-hover:text-white">
+                <Icon name={c.icon} size={22} />
+              </span>
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-ocean-400">{c.label}</p>
+                <p class="mt-0.5 font-bold text-ocean-900">{c.value}</p>
+                <p class="mt-1 text-xs text-ocean-500">{c.note}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <!-- Çalışma saatleri -->
+        <div class="mt-6 rounded-3xl bg-ocean-900 p-6 text-white">
+          <h3 class="flex items-center gap-2 font-bold"><Icon name="clock" size={18} class="text-sunset-300" /> Çalışma Saatleri</h3>
+          <dl class="mt-4 space-y-2 text-sm">
+            <div class="flex justify-between"><dt class="text-ocean-200/80">Pazartesi – Cuma</dt><dd class="font-semibold">09:00 – 19:00</dd></div>
+            <div class="flex justify-between"><dt class="text-ocean-200/80">Cumartesi</dt><dd class="font-semibold">10:00 – 17:00</dd></div>
+            <div class="flex justify-between"><dt class="text-ocean-200/80">Pazar</dt><dd class="font-semibold text-sunset-300">Kapalı</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="rounded-[2rem] bg-white p-7 shadow-[var(--shadow-lift)] ring-1 ring-ocean-900/5 lg:p-9">
+        <h2 class="text-2xl font-bold text-ocean-900">Rezervasyon / Bilgi Talebi</h2>
+        <p class="mt-2 text-sm text-ocean-600">Formu doldurun, en kısa sürede size dönelim. Size özel teklif hazırlayalım.</p>
+        <div class="mt-6">
+          <ReservationForm id="contact-reservation" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Harita -->
+  <section id="harita" class="container-page scroll-mt-24 pb-16">
+    <div class="overflow-hidden rounded-[2rem] shadow-[var(--shadow-soft)] ring-1 ring-ocean-900/5">
+      <iframe
+        title="Pusula Travel ofis konumu"
+        class="h-[380px] w-full border-0 grayscale-[0.2]"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=29.012%2C40.978%2C29.048%2C40.998&layer=mapnik&marker=40.988%2C29.030"
+      ></iframe>
+    </div>
+  </section>
+</BaseLayout>

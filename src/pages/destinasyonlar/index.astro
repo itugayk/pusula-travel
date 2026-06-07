@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DestinationCard from '../../components/DestinationCard.astro';
+import DestinationMap from '../../components/home/DestinationMap.astro';
+import CtaReserve from '../../components/CtaReserve.astro';
+import { destinations } from '../../data/destinations';
+
+const tabs = [
+  { id: '', label: 'Tümü' },
+  { id: 'yurt-disi', label: 'Yurt Dışı' },
+  { id: 'yurt-ici', label: 'Yurt İçi' },
+];
+---
+<BaseLayout
+  title="Destinasyonlar"
+  description="Kapadokya'dan Bali'ye, Santorini'den Japonya'ya Pusula Travel ile keşfedebileceğiniz tüm destinasyonlar."
+>
+  <PageHeader
+    title="Destinasyonlar"
+    subtitle="Dünyanın dört bir yanından, gezginlerimizin gözdesi rotalar. Hayalindeki yeri seç, biz götürelim."
+    photo="fuji"
+    crumbs={[{ label: 'Destinasyonlar' }]}
+  />
+
+  <section class="container-page py-12 lg:py-16">
+    <!-- Kapsam sekmeleri -->
+    <div class="mb-10 flex flex-wrap items-center justify-center gap-2">
+      {tabs.map((t) => (
+        <button
+          type="button"
+          class="dest-tab rounded-full px-5 py-2.5 text-sm font-semibold transition data-[active=true]:bg-ocean-500 data-[active=true]:text-white data-[active=false]:bg-white data-[active=false]:text-ocean-700 data-[active=false]:ring-1 data-[active=false]:ring-ocean-900/5 data-[active=false]:hover:bg-ocean-50"
+          data-scope={t.id}
+          data-active={t.id === '' ? 'true' : 'false'}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+
+    <div id="dest-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {destinations.map((d) => (
+        <div class="dest-card" data-scope={d.scope}>
+          <DestinationCard destination={d} size="tall" />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <DestinationMap />
+
+  <div class="mt-8">
+    <CtaReserve photo="santorini" title="Kararsız mısın? Birlikte seçelim." />
+  </div>
+  <div class="pb-4"></div>
+</BaseLayout>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLElement>('.dest-tab');
+  const cards = document.querySelectorAll<HTMLElement>('.dest-card');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const scope = tab.dataset.scope || '';
+      tabs.forEach((t) => t.setAttribute('data-active', String(t === tab)));
+      cards.forEach((c) => {
+        c.style.display = !scope || c.dataset.scope === scope ? '' : 'none';
+      });
+    });
+  });
+</script>

@@ -1,0 +1,53 @@
+---
+import { features } from '../../data/features';
+import { img, PHOTO } from '../../lib/images';
+import SectionHeading from '../SectionHeading.astro';
+import Icon from '../Icon.astro';
+
+const sideImg = img(PHOTO.gezgin, { w: 800, h: 1000, q: 80 });
+---
+<section class="bg-sand-50 py-20 lg:py-28">
+  <div class="container-page grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+    <!-- Görsel + yüzen kart -->
+    <div class="reveal relative">
+      <div class="overflow-hidden rounded-[2rem] shadow-[var(--shadow-lift)]">
+        <img src={sideImg} alt="Pusula gezgini dağ gölü kıyısında" loading="lazy" class="aspect-[4/5] w-full object-cover" />
+      </div>
+      <div class="absolute -bottom-6 -right-3 w-44 rounded-2xl bg-white p-4 shadow-[var(--shadow-lift)] sm:-right-6">
+        <div class="flex items-center gap-2">
+          <span class="grid h-10 w-10 place-items-center rounded-full bg-sunset-50 text-sunset-600"><Icon name="award" size={20} /></span>
+          <div>
+            <p class="text-xl font-extrabold leading-none text-ocean-900">%98</p>
+            <p class="text-[11px] text-ocean-500">tekrar tercih</p>
+          </div>
+        </div>
+      </div>
+      <div class="absolute -left-3 top-8 hidden items-center gap-2 rounded-2xl bg-ocean-600 px-4 py-3 text-white shadow-[var(--shadow-soft)] sm:flex">
+        <Icon name="guide" size={20} class="text-sunset-300" />
+        <span class="text-sm font-semibold leading-tight">Uzman<br />rehberler</span>
+      </div>
+    </div>
+
+    <!-- İçerik -->
+    <div>
+      <SectionHeading
+        eyebrow="Neden Pusula?"
+        title="Fark yaratan <span class='text-gradient-ocean'>seyahat deneyimi</span>"
+        description="Sadece bir tur değil, baştan sona düşünülmüş bir deneyim sunuyoruz. İşte bizi tercih etmeniz için nedenler."
+      />
+      <div class="mt-10 grid gap-x-8 gap-y-9 sm:grid-cols-2">
+        {features.map((f) => (
+          <div class="reveal flex gap-4">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-ocean-600 shadow-[var(--shadow-soft)] ring-1 ring-ocean-900/5">
+              <Icon name={f.icon} size={24} />
+            </span>
+            <div>
+              <h3 class="text-base font-bold text-ocean-900">{f.title}</h3>
+              <p class="mt-1 text-sm leading-relaxed text-ocean-600/90">{f.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

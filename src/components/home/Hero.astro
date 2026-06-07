@@ -1,0 +1,95 @@
+---
+import { img, PHOTO } from '../../lib/images';
+import { guarantees } from '../../data/features';
+import SearchWidget from '../SearchWidget.astro';
+import Icon from '../Icon.astro';
+
+const bg = img(PHOTO.kapadokyaBalon, { w: 2000, h: 1300, q: 82 });
+const bgSmall = img(PHOTO.kapadokyaBalon, { w: 900, q: 60 });
+---
+<section
+  class="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pb-10 pt-28"
+  data-parallax-scope
+  aria-label="Pusula Travel — giriş"
+>
+  <!-- Arka plan görseli (parallax + ken burns) -->
+  <div class="absolute inset-0 -z-10">
+    <img
+      src={bg}
+      srcset={`${bgSmall} 900w, ${bg} 2000w`}
+      sizes="100vw"
+      alt="Kapadokya semalarında sıcak hava balonları"
+      fetchpriority="high"
+      class="hero-img h-[115%] w-full object-cover"
+      data-parallax="0.18"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-ocean-950/70 via-ocean-950/45 to-ocean-950/75"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-ocean-950/60 to-transparent"></div>
+  </div>
+
+  <div class="container-page relative text-white">
+    <div class="max-w-3xl">
+      <span class="hero-fade inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white ring-1 ring-white/20 backdrop-blur" style="--d:.05s">
+        <Icon name="sparkles" size={14} class="text-sunset-300" />
+        2009’dan beri butik turlar
+      </span>
+
+      <h1 class="hero-fade mt-6 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl" style="--d:.18s">
+        Pusulanı <span class="text-gradient-sunset">maceraya</span> çevir
+      </h1>
+
+      <p class="hero-fade mt-6 max-w-xl text-lg leading-relaxed text-white/85" style="--d:.30s">
+        Kapadokya’nın peri bacalarından Bali’nin tapınaklarına, Santorini’nin gün batımından
+        Japonya’nın tapınaklarına… Uzman rehberler ve küçük gruplarla, hayalindeki rotayı keşfet.
+      </p>
+
+      <div class="hero-fade mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/80" style="--d:.42s">
+        {guarantees.map((g) => (
+          <span class="inline-flex items-center gap-1.5">
+            <Icon name="check-circle" size={16} class="text-sunset-300" />
+            {g}
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <!-- Arama widget -->
+    <div class="hero-fade mt-10 lg:mt-12" style="--d:.54s">
+      <SearchWidget variant="hero" />
+    </div>
+  </div>
+
+  <!-- Kaydırma ipucu -->
+  <a href="#one-cikan" class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-white/70 transition hover:text-white md:flex" aria-label="Aşağı kaydır">
+    <span class="text-[11px] uppercase tracking-widest">Keşfet</span>
+    <span class="grid h-9 w-9 place-items-center rounded-full ring-1 ring-white/30">
+      <Icon name="chevron-down" size={18} class="animate-bounce" />
+    </span>
+  </a>
+</section>
+
+<style>
+  @keyframes kenburns {
+    from { transform: scale(1); }
+    to { transform: scale(1.12); }
+  }
+  .hero-img {
+    animation: kenburns 22s ease-out forwards;
+    transform-origin: center;
+  }
+  /* Hero metinleri yüklemede yumuşak girer */
+  .hero-fade {
+    opacity: 0;
+    transform: translateY(24px);
+    animation: heroIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes heroIn {
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-img { animation: none; }
+    .hero-fade { opacity: 1; transform: none; animation: none; }
+  }
+</style>

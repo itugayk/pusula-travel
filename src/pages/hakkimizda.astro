@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Stats from '../components/home/Stats.astro';
+import Icon from '../components/Icon.astro';
+import CtaReserve from '../components/CtaReserve.astro';
+import { features } from '../data/features';
+import { img, PHOTO } from '../lib/images';
+
+const story = img(PHOTO.kapadokyaCift, { w: 900, h: 1100, q: 82 });
+const story2 = img(PHOTO.gezgin, { w: 700, h: 500, q: 80 });
+
+const milestones = [
+  { year: '2009', title: 'Yola çıktık', desc: 'İstanbul’da küçük bir ofiste, büyük hayallerle kurulduk.' },
+  { year: '2014', title: 'İlk 10.000 gezgin', desc: 'Yurt dışı butik turlarımızla on bininci misafirimizi ağırladık.' },
+  { year: '2019', title: '40+ ülke', desc: 'Rota ağımız beş kıtaya yayıldı, uzman rehber kadromuz büyüdü.' },
+  { year: '2026', title: 'Bugün', desc: '27.000+ mutlu gezgin ve %98 tekrar tercih oranıyla yola devam.' },
+];
+
+const values = features.slice(0, 4);
+---
+<BaseLayout
+  title="Hakkımızda"
+  description="2009'dan beri gezginleri dünyanın dört bir yanındaki butik rotalarla buluşturan Pusula Travel'ın hikâyesi."
+>
+  <PageHeader
+    title="Pusula’nın hikâyesi"
+    subtitle="Bir seyahat değil, bir deneyim sunma tutkusuyla 2009’dan beri yollardayız."
+    photo="rockies"
+    crumbs={[{ label: 'Hakkımızda' }]}
+  />
+
+  <!-- Hikâye -->
+  <section class="container-page py-16 lg:py-24">
+    <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <div class="reveal relative">
+        <img src={story} alt="Pusula gezginleri" loading="lazy" class="aspect-[4/5] w-full rounded-[2rem] object-cover shadow-[var(--shadow-lift)]" />
+        <img src={story2} alt="Doğada keşif" loading="lazy" class="absolute -bottom-8 -right-4 hidden w-48 rounded-2xl border-4 border-white object-cover shadow-[var(--shadow-lift)] sm:block" />
+      </div>
+      <div class="reveal">
+        <span class="eyebrow"><span class="section-rule"></span>Biz Kimiz</span>
+        <h2 class="mt-3 text-3xl font-bold text-ocean-900 sm:text-4xl">Pusulamız, gezginin hayali</h2>
+        <div class="mt-5 space-y-4 leading-relaxed text-ocean-700">
+          <p>
+            Pusula Travel, 2009 yılında basit ama güçlü bir inançla kuruldu: <strong class="text-ocean-900">seyahat, kalabalık otobüs turlarından çok daha fazlası olabilir.</strong>
+            Biz, her gezginin kendini özel hissettiği, yerel kültürle gerçekten temas ettiği ve geride unutulmaz anılar bıraktığı yolculuklar tasarlıyoruz.
+          </p>
+          <p>
+            Küçük gruplarla, alanında uzman yerel rehberlerle ve özenle seçilmiş otellerle çalışıyoruz. Rotalarımızı masabaşında değil, bizzat gidip deneyimleyerek hazırlıyoruz.
+            Çünkü size yalnızca gördüğümüz değil, <strong class="text-ocean-900">âşık olduğumuz</strong> yerleri öneriyoruz.
+          </p>
+          <p>
+            Bugün 48 ülkede 320’den fazla rotamızla, on binlerce gezgini hayalindeki destinasyonlarla buluşturmanın gururunu yaşıyoruz.
+          </p>
+        </div>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <span class="chip !bg-sunset-50 !text-sunset-700 !ring-sunset-100"><Icon name="shield" size={14} /> TÜRSAB A Grubu</span>
+          <span class="chip"><Icon name="users" size={14} /> Küçük gruplar</span>
+          <span class="chip"><Icon name="guide" size={14} /> Uzman rehberler</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Stats />
+
+  <!-- Değerler -->
+  <section class="container-page py-16 lg:py-24">
+    <SectionHeading
+      eyebrow="Değerlerimiz"
+      title="Bizi biz yapan <span class='text-gradient-ocean'>ilkeler</span>"
+      align="center"
+    />
+    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {values.map((v) => (
+        <div class="reveal rounded-3xl bg-white p-7 text-center shadow-[var(--shadow-soft)] ring-1 ring-ocean-900/5">
+          <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-ocean-50 text-ocean-600"><Icon name={v.icon} size={28} /></span>
+          <h3 class="mt-4 font-bold text-ocean-900">{v.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ocean-600">{v.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Yolculuğumuz / kilometre taşları -->
+  <section class="bg-sand-50 py-16 lg:py-24">
+    <div class="container-page">
+      <SectionHeading
+        eyebrow="Yolculuğumuz"
+        title="Yıllar içinde <span class='text-gradient-ocean'>büyüyen bir pusula</span>"
+        align="center"
+      />
+      <div class="relative mt-14">
+        <div class="absolute left-0 right-0 top-7 hidden h-px bg-ocean-200 lg:block"></div>
+        <div class="grid gap-8 lg:grid-cols-4">
+          {milestones.map((m) => (
+            <div class="reveal relative">
+              <div class="relative z-10 mb-5 grid h-14 w-14 place-items-center rounded-full bg-ocean-500 font-display text-sm font-bold text-white shadow-[var(--shadow-soft)]">
+                {m.year}
+              </div>
+              <h3 class="font-bold text-ocean-900">{m.title}</h3>
+              <p class="mt-1.5 text-sm text-ocean-600">{m.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="mt-16">
+    <CtaReserve photo="baliTapinak" title="Sıradaki hikâyeni bizimle yaz" />
+  </div>
+  <div class="pb-4"></div>
+</BaseLayout>

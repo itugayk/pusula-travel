@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+interface Crumb {
+  label: string;
+  href?: string;
+}
+interface Props {
+  items: Crumb[];
+  light?: boolean;
+}
+const { items, light = false } = Astro.props;
+const base = light ? 'text-white/70' : 'text-ocean-500';
+const cur = light ? 'text-white' : 'text-ocean-800';
+---
+<nav aria-label="Breadcrumb" class={`flex flex-wrap items-center gap-1.5 text-sm ${base}`}>
+  <a href="/" class="transition hover:underline">Ana Sayfa</a>
+  {items.map((c, i) => (
+    <>
+      <Icon name="chevron-right" size={14} class="opacity-50" />
+      {c.href && i < items.length - 1 ? (
+        <a href={c.href} class="transition hover:underline">{c.label}</a>
+      ) : (
+        <span class={`font-medium ${cur}`}>{c.label}</span>
+      )}
+    </>
+  ))}
+</nav>

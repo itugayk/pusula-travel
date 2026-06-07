@@ -1,0 +1,15 @@
+node_modules
+dist
+.astro
+.git
+.github
+.vscode
+.idea
+.claude
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.env
+.env.*
+README.md

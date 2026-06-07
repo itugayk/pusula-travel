@@ -1,0 +1,24 @@
+{
+  "name": "pusula-travel",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pusula Travel — butik tur & seyahat acentesi demo sitesi (Astro + Tailwind + GSAP)",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.7.0",
+    "@astrojs/sitemap": "^3.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "tailwindcss": "^4.1.0",
+    "gsap": "^3.13.0",
+    "lenis": "^1.1.20"
+  }
+}

@@ -1,0 +1,250 @@
+@import 'tailwindcss';
+
+/* ----------------------------------------------------------------------------
+   Pusula Travel — Tasarım Sistemi
+   Palet: okyanus mavisi (#1d6d8a) + kum/krem + gün batımı turuncu (#e88b3a)
+   Tipografi: başlıklar Outfit, gövde Inter
+---------------------------------------------------------------------------- */
+@theme {
+  /* Okyanus mavisi (ana) */
+  --color-ocean-50: #f0f7fa;
+  --color-ocean-100: #d9ecf2;
+  --color-ocean-200: #b3d8e4;
+  --color-ocean-300: #7fbccf;
+  --color-ocean-400: #4a9bb5;
+  --color-ocean-500: #1d6d8a;
+  --color-ocean-600: #185a73;
+  --color-ocean-700: #16495d;
+  --color-ocean-800: #163c4c;
+  --color-ocean-900: #142f3c;
+  --color-ocean-950: #0b1f29;
+
+  /* Gün batımı turuncu (aksan) */
+  --color-sunset-50: #fef7ee;
+  --color-sunset-100: #fcecd7;
+  --color-sunset-200: #f8d5ae;
+  --color-sunset-300: #f3b87a;
+  --color-sunset-400: #ee9748;
+  --color-sunset-500: #e88b3a;
+  --color-sunset-600: #d4722a;
+  --color-sunset-700: #b05823;
+  --color-sunset-800: #8c4623;
+  --color-sunset-900: #723b20;
+  --color-sunset-950: #3d1c0e;
+
+  /* Kum / krem (nötr sıcak) */
+  --color-sand-50: #faf8f4;
+  --color-sand-100: #f4efe5;
+  --color-sand-200: #e9dec9;
+  --color-sand-300: #dac8a4;
+  --color-sand-400: #c7ad7c;
+  --color-sand-500: #b8975f;
+  --color-sand-600: #a17f4f;
+  --color-sand-700: #846543;
+  --color-sand-800: #6d533b;
+  --color-sand-900: #5b4633;
+  --color-sand-950: #33271b;
+
+  /* Tipografi */
+  --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Yumuşak gölgeler */
+  --shadow-soft: 0 4px 24px -8px rgb(20 47 60 / 0.18);
+  --shadow-lift: 0 24px 48px -16px rgb(20 47 60 / 0.28);
+  --shadow-glow: 0 8px 32px -8px rgb(232 139 58 / 0.45);
+
+  /* Animasyon eğrisi */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ----------------------------------------------------------------------------
+   Temel öğeler
+---------------------------------------------------------------------------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+
+  /* Lenis akıcı kaydırma aktifken native smooth'u devre dışı bırak */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    @apply bg-sand-50 text-ocean-950 font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5 {
+    @apply font-display font-semibold tracking-tight text-ocean-900;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    @apply bg-sunset-500/25 text-ocean-900;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-sunset-500;
+  }
+
+  img {
+    content-visibility: auto;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   Bileşen yardımcıları
+---------------------------------------------------------------------------- */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-ocean,
+  .btn-outline,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold
+           transition-all duration-300 ease-out will-change-transform;
+  }
+  .btn-primary {
+    @apply bg-sunset-500 text-white shadow-[var(--shadow-glow)]
+           hover:bg-sunset-600 hover:-translate-y-0.5 active:translate-y-0;
+  }
+  .btn-ocean {
+    @apply bg-ocean-500 text-white hover:bg-ocean-600 hover:-translate-y-0.5 active:translate-y-0;
+  }
+  .btn-outline {
+    @apply border border-ocean-200 bg-white/70 text-ocean-700 backdrop-blur
+           hover:border-ocean-400 hover:bg-white hover:-translate-y-0.5;
+  }
+  .btn-ghost {
+    @apply text-ocean-700 hover:bg-ocean-50;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-ocean-50 px-3 py-1
+           text-xs font-medium text-ocean-700 ring-1 ring-inset ring-ocean-100;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-sunset-600;
+  }
+
+  .card {
+    @apply rounded-3xl bg-white shadow-[var(--shadow-soft)] ring-1 ring-ocean-900/5;
+  }
+
+  .link-underline {
+    @apply relative inline-block after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0
+           after:bg-current after:transition-all after:duration-300 hover:after:w-full;
+  }
+
+  /* Bölüm başlığı altı dekoratif çizgi */
+  .section-rule {
+    @apply h-px w-16 bg-gradient-to-r from-sunset-400 to-transparent;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   Yardımcı / dekoratif
+---------------------------------------------------------------------------- */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* Gün batımı gradyan metin */
+  .text-gradient-sunset {
+    @apply bg-gradient-to-r from-sunset-500 via-sunset-400 to-sunset-600 bg-clip-text text-transparent;
+  }
+  .text-gradient-ocean {
+    @apply bg-gradient-to-r from-ocean-400 to-ocean-600 bg-clip-text text-transparent;
+  }
+
+  /* Cam efekti */
+  .glass {
+    @apply bg-white/70 backdrop-blur-xl backdrop-saturate-150;
+  }
+  .glass-dark {
+    @apply bg-ocean-950/40 backdrop-blur-xl;
+  }
+
+  /* Harita noktalı dokusu */
+  .bg-dotted {
+    background-image: radial-gradient(currentColor 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* Topografik / harita çizgi motifi (SVG inline) */
+  .bg-topo {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%231d6d8a' stroke-opacity='0.06' stroke-width='1.5'%3E%3Cpath d='M-20 60 Q 30 10 60 60 T 140 60'/%3E%3Cpath d='M-20 80 Q 30 30 60 80 T 140 80'/%3E%3Cpath d='M-20 40 Q 30 -10 60 40 T 140 40'/%3E%3Cpath d='M-20 100 Q 30 50 60 100 T 140 100'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* Scroll-reveal başlangıç durumu — GSAP devralır, JS yoksa görünür kalır */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  .reveal-ready .reveal {
+    will-change: opacity, transform;
+  }
+  /* JS kapalıysa içerik görünür olsun */
+  html:not(.reveal-ready) .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mask-fade-b {
+    -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  }
+
+  @keyframes float-slow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .animate-float-slow {
+    animation: float-slow 6s ease-in-out infinite;
+  }
+
+  @keyframes ping-pin {
+    0% { transform: scale(0.6); opacity: 0.8; }
+    70%, 100% { transform: scale(2.4); opacity: 0; }
+  }
+  .pin-ping::before {
+    content: '';
+    @apply absolute inset-0 rounded-full bg-sunset-500;
+    animation: ping-pin 2.4s var(--ease-out-expo) infinite;
+  }
+}
+
+/* Hareket azaltma tercihi */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}

@@ -1,0 +1,21 @@
+---
+interface Props {
+  rating: number;
+  count?: number;
+  size?: number;
+  class?: string;
+}
+const { rating, count, size = 16, class: className = '' } = Astro.props;
+const full = Math.round(rating);
+---
+<div class={`inline-flex items-center gap-1.5 ${className}`} aria-label={`${rating} / 5 puan`}>
+  <div class="flex" style={`--s:${size}px`}>
+    {Array.from({ length: 5 }).map((_, i) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" class={i < full ? 'text-sunset-500' : 'text-ocean-200'} fill="currentColor" aria-hidden="true">
+        <polygon points="12 2 15.1 8.6 22 9.3 17 14 18.3 21 12 17.5 5.7 21 7 14 2 9.3 8.9 8.6 12 2" />
+      </svg>
+    ))}
+  </div>
+  <span class="text-sm font-semibold text-ocean-800">{rating.toFixed(1)}</span>
+  {count !== undefined && <span class="text-xs text-ocean-500">({count})</span>}
+</div>

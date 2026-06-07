@@ -1,0 +1,25 @@
+---
+import { featuredDestinations } from '../../data/destinations';
+import SectionHeading from '../SectionHeading.astro';
+import DestinationCard from '../DestinationCard.astro';
+
+// Bento düzeni: ilk kart büyük
+const list = featuredDestinations.slice(0, 7);
+const [hero, ...rest] = list;
+---
+<section class="bg-white py-20 lg:py-28">
+  <div class="container-page">
+    <SectionHeading
+      eyebrow="Popüler Destinasyonlar"
+      title="Dünyanın dört bir yanı <span class='text-gradient-ocean'>seni bekliyor</span>"
+      description="Gezginlerimizin en çok ilgi gösterdiği destinasyonlar. Üzerine gel, keşfe başla."
+      href="/destinasyonlar"
+      linkLabel="Tüm destinasyonlar"
+    />
+
+    <div class="mt-12 grid auto-rows-[13.5rem] grid-cols-2 gap-4 sm:auto-rows-[15rem] sm:gap-5 lg:grid-cols-4">
+      <DestinationCard destination={hero} size="fill" class="col-span-2 row-span-2" />
+      {rest.map((d) => <DestinationCard destination={d} size="fill" />)}
+    </div>
+  </div>
+</section>

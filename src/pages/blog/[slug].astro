@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Icon from '../../components/Icon.astro';
+import PostCard from '../../components/PostCard.astro';
+import { posts, getPost } from '../../data/blog';
+import { getDestination } from '../../data/destinations';
+import { img, PHOTO } from '../../lib/images';
+import { formatDateLong } from '../../lib/format';
+
+export function getStaticPaths() {
+  return posts.map((p) => ({ params: { slug: p.slug } }));
+}
+
+const { slug } = Astro.params;
+const post = getPost(slug!)!;
+const heroImg = img(PHOTO[post.photo], { w: 1600, h: 900, q: 82 });
+const dest = post.related ? getDestination(post.related) : undefined;
+const more = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.title,
+  description: post.excerpt,
+  image: heroImg,
+  datePublished: post.date,
+  author: { '@type': 'Person', name: post.author },
+  publisher: { '@type': 'Organization', name: 'Pusula Travel' },
+};
+---
+<BaseLayout title={post.title} description={post.excerpt} image={heroImg} jsonLd={[articleLd]}>
+  <!-- Hero -->
+  <section class="relative overflow-hidden pb-10 pt-32 text-white lg:pt-40">
+    <img src={heroImg} alt={post.title} class="absolute inset-0 h-full w-full object-cover" />
+    <div class="absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/55 to-ocean-950/65"></div>
+    <div class="container-page relative">
+      <Breadcrumb items={[{ label: 'Gezi Rehberi', href: '/blog' }, { label: post.tag }]} light />
+      <span class="mt-5 inline-block rounded-full bg-sunset-500 px-3 py-1 text-xs font-semibold">{post.tag}</span>
+      <h1 class="mt-4 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">{post.title}</h1>
+      <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/85">
+        <span class="flex items-center gap-2"><Icon name="guide" size={16} class="text-sunset-300" /> {post.author}</span>
+        <span class="flex items-center gap-2"><Icon name="calendar" size={16} class="text-sunset-300" /> {formatDateLong(post.date)}</span>
+        <span class="flex items-center gap-2"><Icon name="clock" size={16} class="text-sunset-300" /> {post.readMinutes} dk okuma</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- İçerik -->
+  <article class="container-page py-12 lg:py-16">
+    <div class="mx-auto max-w-3xl">
+      <p class="reveal text-lg font-medium leading-relaxed text-ocean-800">{post.excerpt}</p>
+      <div class="mt-8 space-y-6">
+        {post.body.map((block) => {
+          if (block.type === 'h2') return <h2 class="reveal pt-2 text-2xl font-bold text-ocean-900">{block.text}</h2>;
+          if (block.type === 'p') return <p class="reveal leading-relaxed text-ocean-700">{block.text}</p>;
+          if (block.type === 'quote')
+            return (
+              <blockquote class="reveal relative rounded-2xl bg-ocean-50 p-6 pl-14 text-lg font-medium italic text-ocean-800">
+                <Icon name="quote" size={26} class="absolute left-5 top-5 text-sunset-400" />
+                {block.text}
+              </blockquote>
+            );
+          if (block.type === 'list')
+            return (
+              <ul class="reveal space-y-2.5">
+                {block.items.map((it) => (
+                  <li class="flex items-start gap-3 text-ocean-700">
+                    <Icon name="check" size={18} class="mt-1 shrink-0 text-sunset-500" />
+                    <span>{it}</span>
+                  </li>
+                ))}
+              </ul>
+            );
+          return null;
+        })}
+      </div>
+
+      <!-- İlgili destinasyon CTA -->
+      {dest && (
+        <a href={`/turlar?destinasyon=${dest.slug}`} class="reveal mt-10 flex items-center gap-5 overflow-hidden rounded-3xl bg-ocean-900 p-2 text-white transition hover:bg-ocean-800">
+          <img src={img(PHOTO[dest.photo], { w: 240, h: 240, q: 75 })} alt={dest.name} class="h-24 w-24 shrink-0 rounded-2xl object-cover" />
+          <div class="py-2 pr-4">
+            <span class="text-xs uppercase tracking-wide text-sunset-300">İlgili destinasyon</span>
+            <p class="text-lg font-bold">{dest.name} turlarını keşfet</p>
+            <span class="mt-1 inline-flex items-center gap-1.5 text-sm text-white/80">Turları gör <Icon name="arrow-right" size={15} /></span>
+          </div>
+        </a>
+      )}
+
+      <!-- Paylaş -->
+      <div class="reveal mt-10 flex items-center gap-3 border-t border-ocean-100 pt-6 text-sm text-ocean-500">
+        <span class="font-semibold text-ocean-700">Paylaş:</span>
+        {['facebook', 'whatsapp', 'pinterest'].map((s) => (
+          <span class="grid h-9 w-9 cursor-pointer place-items-center rounded-full bg-ocean-50 text-ocean-600 transition hover:bg-ocean-500 hover:text-white">
+            <Icon name={s} size={16} />
+          </span>
+        ))}
+      </div>
+    </div>
+  </article>
+
+  <!-- Diğer yazılar -->
+  <section class="container-page py-12 lg:py-16">
+    <h2 class="text-2xl font-bold text-ocean-900 sm:text-3xl">Diğer yazılar</h2>
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {more.map((p) => <PostCard post={p} />)}
+    </div>
+  </section>
+</BaseLayout>

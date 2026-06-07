@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { img, PHOTO } from '../lib/images';
+const bg = img(PHOTO.colYolu, { w: 1600, h: 1000, q: 80 });
+---
+<BaseLayout title="Sayfa bulunamadı" noindex={true}>
+  <section class="relative flex min-h-[100svh] items-center justify-center overflow-hidden text-white">
+    <img src={bg} alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover" />
+    <div class="absolute inset-0 bg-ocean-950/70"></div>
+    <div class="bg-dotted pointer-events-none absolute inset-0 text-white/[0.06]"></div>
+
+    <div class="container-page relative text-center">
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest ring-1 ring-white/20 backdrop-blur">
+        <Icon name="compass" size={15} class="text-sunset-300" /> Rotadan çıktın
+      </span>
+      <h1 class="mt-6 font-display text-7xl font-extrabold sm:text-9xl">404</h1>
+      <p class="mx-auto mt-4 max-w-md text-lg text-white/85">
+        Aradığın sayfa pusulamızda görünmüyor. Belki başka bir maceraya yelken açmanın zamanıdır?
+      </p>
+      <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="/" class="btn-primary !px-7 !py-3.5"><Icon name="arrow-left" size={18} /> Ana Sayfa</a>
+        <a href="/turlar" class="btn-outline !border-white/40 !bg-white/10 !px-7 !py-3.5 !text-white hover:!bg-white/20">Turları Keşfet</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

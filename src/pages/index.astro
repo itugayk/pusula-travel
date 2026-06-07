@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import FeaturedTours from '../components/home/FeaturedTours.astro';
+import PopularDestinations from '../components/home/PopularDestinations.astro';
+import DestinationMap from '../components/home/DestinationMap.astro';
+import WhyPusula from '../components/home/WhyPusula.astro';
+import TourCategories from '../components/home/TourCategories.astro';
+import Stats from '../components/home/Stats.astro';
+import Testimonials from '../components/home/Testimonials.astro';
+import BlogPreview from '../components/home/BlogPreview.astro';
+import CtaReserve from '../components/CtaReserve.astro';
+import Newsletter from '../components/Newsletter.astro';
+
+// Ana sayfa WebSite + arama JSON-LD
+const websiteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Pusula Travel',
+  url: 'https://seyahat.demo.dijifa.com',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: 'https://seyahat.demo.dijifa.com/turlar?destinasyon={search_term_string}',
+    'query-input': 'required name=search_term_string',
+  },
+};
+---
+<BaseLayout transparentHeader={true} jsonLd={[websiteLd]}>
+  <Hero />
+  <FeaturedTours />
+  <PopularDestinations />
+  <DestinationMap />
+  <WhyPusula />
+  <TourCategories />
+  <Stats />
+  <Testimonials />
+  <BlogPreview />
+  <div class="space-y-8 pb-4">
+    <CtaReserve />
+    <Newsletter />
+  </div>
+</BaseLayout>

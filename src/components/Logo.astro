@@ -1,0 +1,22 @@
+---
+interface Props {
+  class?: string;
+  variant?: 'dark' | 'light';
+}
+const { class: className = '', variant = 'dark' } = Astro.props;
+const text = variant === 'light' ? 'text-white' : 'text-ocean-900';
+const sub = variant === 'light' ? 'text-white/70' : 'text-ocean-500';
+---
+<a href="/" class={`group inline-flex items-center gap-2.5 ${className}`} aria-label="Pusula Travel ana sayfa">
+  <span class="relative grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-ocean-500 to-ocean-700 text-white shadow-[var(--shadow-soft)] transition-transform duration-500 group-hover:rotate-[18deg]">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+      <polygon points="16.2 7.8 13.4 13.4 7.8 16.2 10.6 10.6 16.2 7.8" fill="#e88b3a" />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+    </svg>
+  </span>
+  <span class="flex flex-col leading-none">
+    <span class={`logo-word font-display text-lg font-extrabold tracking-tight ${text}`}>Pusula<span class="text-sunset-500"> Travel</span></span>
+    <span class={`logo-sub mt-0.5 text-[10px] font-medium uppercase tracking-[0.22em] ${sub}`}>Butik Turlar</span>
+  </span>
+</a>

@@ -1,0 +1,95 @@
+---
+import { destinations } from '../../data/destinations';
+import Icon from '../Icon.astro';
+
+// Dekoratif rota haritası — İstanbul merkez (hub), çizgiler destinasyonlara uzanır
+const hub = { x: 33, y: 42, name: 'İstanbul' };
+
+const pinList = [
+  { slug: 'paris', x: 15, y: 20 },
+  { slug: 'japonya', x: 90, y: 28 },
+  { slug: 'hindistan', x: 71, y: 44 },
+  { slug: 'dubai', x: 56, y: 52 },
+  { slug: 'santorini', x: 25, y: 62 },
+  { slug: 'kapadokya', x: 43, y: 58 },
+  { slug: 'bali', x: 87, y: 74 },
+].map((p) => {
+  const d = destinations.find((x) => x.slug === p.slug)!;
+  return { ...p, name: d.name, country: d.country, tours: d.toursCount };
+});
+
+// Yay şeklinde uçuş rotası path'i üretir
+function flightPath(x: number, y: number): string {
+  const cx = (hub.x + x) / 2;
+  const cy = (hub.y + y) / 2 - 12;
+  return `M ${hub.x} ${hub.y} Q ${cx} ${cy} ${x} ${y}`;
+}
+---
+<section class="container-page py-8 lg:py-12">
+  <div
+    data-map
+    class="reveal relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-ocean-900 via-ocean-800 to-ocean-950 p-6 text-white shadow-[var(--shadow-lift)] sm:p-10"
+  >
+    <div class="bg-dotted pointer-events-none absolute inset-0 text-white/[0.07]"></div>
+    <div class="bg-topo pointer-events-none absolute inset-0 opacity-40"></div>
+
+    <div class="relative flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <span class="eyebrow text-sunset-300"><span class="section-rule"></span>Rota Ağımız</span>
+        <h2 class="mt-2 text-2xl font-bold text-white sm:text-3xl">İstanbul’dan tüm dünyaya</h2>
+        <p class="mt-2 max-w-md text-sm text-ocean-100/75">48 ülkede 320’den fazla rota. İmleci noktaların üzerine getir, destinasyonu keşfet.</p>
+      </div>
+      <a href="/destinasyonlar" class="inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/20 transition hover:bg-white/20 sm:self-auto">
+        Tümünü gör <Icon name="arrow-right" size={15} />
+      </a>
+    </div>
+
+    <!-- Harita alanı -->
+    <div class="relative mt-6 aspect-[16/10] w-full sm:aspect-[16/8]">
+      <!-- Uçuş rotaları -->
+      <svg class="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {pinList.map((p) => (
+          <path d={flightPath(p.x, p.y)} fill="none" stroke="url(#routeGrad)" stroke-width="0.4" stroke-dasharray="1.4 1.4" class="route-line" />
+        ))}
+        <defs>
+          <linearGradient id="routeGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e88b3a" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#7fbccf" stop-opacity="0.4" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Hub: İstanbul -->
+      <div class="absolute -translate-x-1/2 -translate-y-1/2" style={`left:${hub.x}%; top:${hub.y}%`} data-pin>
+        <div class="relative grid place-items-center">
+          <span class="pin-ping absolute h-5 w-5"></span>
+          <span class="relative grid h-5 w-5 place-items-center rounded-full bg-sunset-500 ring-4 ring-sunset-500/30">
+            <Icon name="compass" size={12} class="text-white" />
+          </span>
+        </div>
+        <span class="absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-ocean-800 shadow">
+          {hub.name} · Merkez
+        </span>
+      </div>
+
+      <!-- Destinasyon pinleri -->
+      {pinList.map((p) => (
+        <a
+          href={`/turlar?destinasyon=${p.slug}`}
+          class="group absolute -translate-x-1/2 -translate-y-1/2"
+          style={`left:${p.x}%; top:${p.y}%`}
+          data-pin
+        >
+          <span class="relative grid place-items-center">
+            <span class="absolute h-8 w-8 rounded-full bg-ocean-200/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100"></span>
+            <span class="relative h-3.5 w-3.5 rounded-full bg-white ring-2 ring-ocean-400 transition-transform duration-300 group-hover:scale-125 group-hover:bg-sunset-400 group-hover:ring-sunset-300"></span>
+          </span>
+          <span class="pointer-events-none absolute left-1/2 top-5 z-10 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 text-center text-[11px] font-semibold text-ocean-800 opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            {p.name}
+            <span class="block text-[10px] font-normal text-ocean-500">{p.tours} tur · {p.country}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

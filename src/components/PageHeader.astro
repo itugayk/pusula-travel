@@ -1,0 +1,33 @@
+---
+import { img, PHOTO } from '../lib/images';
+import Breadcrumb from './Breadcrumb.astro';
+
+interface Crumb { label: string; href?: string; }
+interface Props {
+  title: string;
+  subtitle?: string;
+  photo?: keyof typeof PHOTO;
+  crumbs?: Crumb[];
+  align?: 'left' | 'center';
+}
+const { title, subtitle, photo = 'paris', crumbs = [], align = 'left' } = Astro.props;
+const bg = img(PHOTO[photo], { w: 1800, h: 700, q: 78 });
+const centered = align === 'center';
+---
+<section class="relative overflow-hidden pb-12 pt-32 text-white lg:pb-16 lg:pt-40" data-parallax-scope>
+  <img src={bg} alt="" aria-hidden="true" class="absolute inset-0 h-[120%] w-full object-cover" data-parallax="0.14" />
+  <div class="absolute inset-0 bg-gradient-to-b from-ocean-950/80 via-ocean-900/65 to-ocean-950/85"></div>
+  <div class="bg-dotted pointer-events-none absolute inset-0 text-white/[0.05]"></div>
+
+  <div class:list={['container-page relative', centered && 'text-center']}>
+    <div class:list={[centered && 'flex justify-center']}>
+      <Breadcrumb items={crumbs} light />
+    </div>
+    <h1 class:list={['mt-4 max-w-3xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl', centered && 'mx-auto']}>
+      {title}
+    </h1>
+    {subtitle && (
+      <p class:list={['mt-4 max-w-2xl text-lg text-white/85', centered && 'mx-auto']}>{subtitle}</p>
+    )}
+  </div>
+</section>

@@ -1,0 +1,90 @@
+---
+import Icon from './Icon.astro';
+import { formatDateLong } from '../lib/format';
+
+interface Props {
+  tourTitle?: string;
+  departures?: string[];
+  compact?: boolean;
+  id?: string;
+}
+const { tourTitle, departures = [], compact = false, id = 'reservation-form' } = Astro.props;
+---
+<form id={id} class="reservation-form space-y-4" novalidate>
+  {tourTitle && <input type="hidden" name="tur" value={tourTitle} />}
+
+  <div class:list={['grid gap-4', !compact && 'sm:grid-cols-2']}>
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-ocean-800">Ad Soyad</label>
+      <input type="text" name="ad" required placeholder="Adınız" class="w-full rounded-xl border-ocean-200 bg-sand-50 px-4 py-3 text-sm text-ocean-900 placeholder:text-ocean-400 focus:border-ocean-400 focus:ring-ocean-400" />
+    </div>
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-ocean-800">Telefon</label>
+      <input type="tel" name="telefon" required placeholder="05XX XXX XX XX" class="w-full rounded-xl border-ocean-200 bg-sand-50 px-4 py-3 text-sm text-ocean-900 placeholder:text-ocean-400 focus:border-ocean-400 focus:ring-ocean-400" />
+    </div>
+  </div>
+
+  <div>
+    <label class="mb-1.5 block text-sm font-medium text-ocean-800">E-posta</label>
+    <input type="email" name="email" required placeholder="ornek@eposta.com" class="w-full rounded-xl border-ocean-200 bg-sand-50 px-4 py-3 text-sm text-ocean-900 placeholder:text-ocean-400 focus:border-ocean-400 focus:ring-ocean-400" />
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    {departures.length > 0 ? (
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-ocean-800">Hareket Tarihi</label>
+        <select name="tarih" class="w-full rounded-xl border-ocean-200 bg-sand-50 px-4 py-3 text-sm text-ocean-900 focus:border-ocean-400 focus:ring-ocean-400">
+          {departures.map((d) => <option value={d}>{formatDateLong(d)}</option>)}
+        </select>
+      </div>
+    ) : (
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-ocean-800">Hareket Tarihi</label>
+        <input type="date" name="tarih" class="w-full rounded-xl border-ocean-200 bg-sand-50 px-4 py-3 text-sm text-ocean-900 focus:border-ocean-400 focus:ring-ocean-400" />
+      </div>
+    )}
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-ocean-800">Kişi Sayısı</label>
+      <select name="kisi" class="w-full rounded-xl border-ocean-200 bg-sand-50 px-4 py-3 text-sm text-ocean-900 focus:border-ocean-400 focus:ring-ocean-400">
+        {[1, 2, 3, 4, 5, 6].map((n) => <option value={n} selected={n === 2}>{n} kişi</option>)}
+        <option value="7+">7+ kişi</option>
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <label class="mb-1.5 block text-sm font-medium text-ocean-800">Mesajınız <span class="text-ocean-400">(opsiyonel)</span></label>
+    <textarea name="mesaj" rows="3" placeholder="Eklemek istedikleriniz..." class="w-full rounded-xl border-ocean-200 bg-sand-50 px-4 py-3 text-sm text-ocean-900 placeholder:text-ocean-400 focus:border-ocean-400 focus:ring-ocean-400"></textarea>
+  </div>
+
+  <button type="submit" class="btn-primary w-full !py-4 text-base">
+    <Icon name="ticket" size={20} />
+    Rezervasyon Talebi Gönder
+  </button>
+
+  <p class="form-success hidden items-start gap-2 rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
+    <Icon name="check-circle" size={18} class="mt-0.5 shrink-0" />
+    <span>Talebiniz alındı! Danışmanlarımız en kısa sürede sizinle iletişime geçecek.</span>
+  </p>
+  <p class="text-center text-xs text-ocean-500">
+    <Icon name="shield" size={13} class="-mt-0.5 mr-1 inline" />
+    Bu bir demo formdur, gerçek bir rezervasyon oluşturmaz.
+  </p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.reservation-form').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      const success = form.querySelector('.form-success');
+      form.reset();
+      success?.classList.remove('hidden');
+      success?.classList.add('flex');
+      success?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+</script>

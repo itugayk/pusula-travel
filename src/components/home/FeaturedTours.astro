@@ -1,0 +1,19 @@
+---
+import { featuredTours } from '../../data/tours';
+import SectionHeading from '../SectionHeading.astro';
+import TourCard from '../TourCard.astro';
+const list = featuredTours.slice(0, 6);
+---
+<section id="one-cikan" class="container-page scroll-mt-24 py-20 lg:py-28">
+  <SectionHeading
+    eyebrow="Öne Çıkan Turlar"
+    title="En çok tercih edilen <span class='text-gradient-ocean'>rotalar</span>"
+    description="Gezginlerimizin favorisi, özenle hazırlanmış turlardan bir seçki. Her biri küçük grup ve uzman rehber garantisiyle."
+    href="/turlar"
+    linkLabel="Tüm turları gör"
+  />
+
+  <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {list.map((tour) => <TourCard tour={tour} />)}
+  </div>
+</section>
